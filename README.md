@@ -9,6 +9,9 @@ bindings by using them, and developing small libraries on top of them.
 It started from a starter template: the SDL app shell and build wiring
 are the base, and exercises grow from there.
 
+Every practice is a self-contained program under `src/practices/`, each
+with its own executable.
+
 Pinned versions (see `build.zig.zon`):
 
 | dependency | version |
@@ -20,8 +23,9 @@ Pinned versions (see `build.zig.zon`):
 ## Quick start
 
 ```sh
-zig build run    # opens a 640x480 window — close it or Ctrl-C to quit
-zig build test   # runs the test blocks of both modules
+zig build                              # builds every practice into zig-out/bin/
+zig build run -Dpractice=hello_flecs   # builds and runs a single practice
+zig build test                         # runs the tests of the library and every practice
 ```
 
 Dependencies are fetched into `zig-pkg/` on the first build, and SDL is
@@ -31,35 +35,60 @@ compiled from source, so the first build takes a minute.
 
 ```
 .
-├── build.zig          # executable + library module, SDL/flecs wiring
-├── build.zig.zon      # package manifest with pinned dependencies
-├── src/
-│   ├── main.zig       # SDL app shell (main-callback model)
-│   └── root.zig       # library root: config constants + tests
-└── zig-pkg/           # fetched dependencies (git-ignored)
+├── build.zig                      # practice list; one executable per practice
+├── build.zig.zon                  # package manifest with pinned dependencies
+└── src/
+    ├── root.zig                   # shared library: config constants + tests
+    └── practices/
+        ├── hello_flecs/
+        │   └── main.zig           # headless flecs program (plain `main`)
+        └── sdl_shell/
+            └── main.zig           # SDL app shell that opens a window
 ```
 
-`.zig-cache/` and `zig-out/` are build artifacts and are git-ignored too.
+`.zig-cache/`, `zig-out/` and `zig-pkg/` are build artifacts and are
+git-ignored.
+
+## Adding a practice
+
+1. Create `src/practices/<name>/main.zig`. Start from `hello_flecs` for a
+   headless flecs exercise, or copy `sdl_shell` when it needs a window.
+2. Add `"<name>"` to the `practices` list at the top of `build.zig`.
+3. Run it:
+
+   ```sh
+   zig build run -Dpractice=<name>
+   ```
+
+The directory name is the executable name, so anything like `practice1`
+or `practice_query` works. A practice can grow extra files next to its
+`main.zig` and import them relatively, like any Zig module.
 
 ## What's wired up
 
 - **`build.zig.zon`** — both dependencies pinned by URL + hash. First
   build fetches them into `zig-pkg/` (cached in `~/.cache/zig`); after
   that no internet is needed.
-- **`build.zig`** — an executable (`src/main.zig`) plus a library module
-  (`src/root.zig`), with `sdl3` and `zflecs` imported into both and the
-  flecs C library linked. Steps: `zig build`, `zig build run`,
-  `zig build test`.
-- **`src/main.zig`** — the SDL app shell using the main-callback model
-  (`init` / `iterate` / `event` / `quit`). Frame logic goes in
-  `iterate`, input handling in `event`.
-- **`src/root.zig`** — the library root: window config constants and a
-  placeholder test. Re-export new modules from here so `main.zig` and
-  `zig build test` can reach them.
+- **`build.zig`** — loops over the `practices` list and gives each one an
+  executable, an install step and a test run, all with `sdl3` and
+  `zflecs` imported and the flecs C library linked. `zig build run
+  -Dpractice=<name>` builds and runs just that one.
+- **`src/root.zig`** — the shared library: window config constants and a
+  placeholder test. Code that more than one practice needs goes under
+  `src/` and is re-exported from here; practices reach it through
+  `@import("zig_sdl3_practice")`.
+- **`src/practices/<name>/main.zig`** — one self-contained program per
+  practice. `hello_flecs` has a plain `main`; `sdl_shell` uses SDL's
+  main-callback model (`init` / `iterate` / `event` / `quit`), with frame
+  logic in `iterate` and input handling in `event`.
 
 SDL3 itself is compiled from source by the sdl3 package — no system SDL
 needed. Extra libraries (SDL_image, SDL_ttf, SDL_mixer, ...) are options
 on `b.dependency("sdl3", ...)` in `build.zig`.
+
+Windowed practices each keep their own copy of the shell: SDL's
+main-callback functions have to live in the executable's entry file, so
+they can't be shared from the library.
 
 flecs is ready to use from any file:
 
@@ -100,7 +129,7 @@ X Error of failed request:  BadValue (integer parameter out of range for operati
 If that happens, force the Wayland video driver:
 
 ```sh
-SDL_VIDEO_DRIVER=wayland zig build run
+SDL_VIDEO_DRIVER=wayland zig build run -Dpractice=sdl_shell
 ```
 
 ## Practice notes
