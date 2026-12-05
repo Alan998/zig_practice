@@ -1,0 +1,8 @@
+# Zig build artifacts
+.zig-cache/
+zig-out/
+zig-pkg/
+
+# Editor / OS noise
+.vscode/
+*.swp
