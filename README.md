@@ -17,7 +17,7 @@ Pinned versions (see `build.zig.zon`):
 | dependency | version |
 |---|---|
 | Zig | 0.17.1 |
-| sdl3 | 0.2.4 (7Games fork, commit `f0500f8`) |
+| sdl3 | 0.2.7 (7Games fork, commit `581e0c1`) |
 | zflecs | 0.2.0-dev (commit `d753086`) |
 
 ## Quick start

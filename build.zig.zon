@@ -18,8 +18,8 @@
     .minimum_zig_version = "0.17.1",
     .dependencies = .{
         .sdl3 = .{
-            .url = "git+https://codeberg.org/7Games/zig-sdl3?ref=master#f0500f824ff2768a3cc0ece2918df56576dde11c",
-            .hash = "sdl3-0.2.4-NmT1QwAfKgDaBkEDE1e-vILMFvhcxX5dIgrvbK5LfN8U",
+            .url = "git+https://codeberg.org/7Games/zig-sdl3?ref=master#581e0c1381b36667ad88d9217ca6c9028d75f4c5",
+            .hash = "sdl3-0.2.7-NmT1QwEVNgAgGzGcQmHqu1xRwm2-etbCYmXkDPQQDVAi",
         },
         .zflecs = .{
             .url = "git+https://github.com/zig-gamedev/zflecs#d753086b63d9e6bffa717281e8e20545d97c8fc9",
